@@ -30,5 +30,7 @@ bun run test src
 - 미리보기 렌더는 `LiveProvider noInline`을 유지한다 (src/components/LivePreview.tsx:14). 서버가 `render()` 호출을 보장하는 전제와 짝이다.
 - 미리보기 새로고침은 `key` 증가로 LivePreview를 리마운트하는 방식이다 (src/components/ComponentCard.tsx의 `previewKey`). 상태 초기화 방식이므로 다른 방식으로 바꾸지 않는다.
 - 새 컴포넌트는 목록 맨 앞에 추가된다 (`[newComponent, ...prev]`, src/hooks/useComponentGenerator.ts:42). 정렬 가정을 깨지 않는다.
-- 훅, LivePreview, ComponentCard는 테스트가 없다. 수정 시 `bun run dev`로 생성, 미리보기 새로고침, 재생성, 삭제를 수동 확인한다.
+- 새로고침 유지 상태(API 키, Provider, 프롬프트 히스토리, 컴포넌트 목록)는 `usePersistentState`와 `rcg:` 접두사 키로 localStorage에 저장한다 (src/App.tsx `STORAGE_KEYS`, src/utils/storedComponents.ts). 저장값은 항상 `parse` 함수로 검증한다. 컴포넌트의 `createdAt`은 JSON을 거치면 문자열이 되므로 `parseStoredComponents`로 `Date`를 되살린다.
+- API 키는 평문으로 localStorage에 있다. 로그, 에러 메시지, 서버 요청 본문 외의 곳(URL 등)에 노출하지 않는다.
+- LivePreview, ComponentCard는 테스트가 없다. 수정 시 `bun run dev`로 생성, 미리보기 새로고침, 재생성, 삭제를 수동 확인한다.
 - `.preview-render` 안의 생성 컴포넌트는 자체 인라인 스타일을 가진다. 앱 테마 변수를 그 내부로 주입하지 않는다.
