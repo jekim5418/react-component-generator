@@ -310,6 +310,30 @@
   color: #7a7a82;
 }
 
+.prompt-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-direction: row-reverse;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.prompt-count {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.prompt-count--over,
+.prompt-error {
+  color: var(--danger);
+}
+
+.prompt-textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
 .prompt-examples {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
