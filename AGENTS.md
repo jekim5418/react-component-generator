@@ -47,6 +47,11 @@ bun run build          # tsc -b && vite build
 - 테스트 없음: server/index.ts(라우팅, provider 호출, 에러 매핑), LivePreview, ComponentCard. 이 영역을 수정하면 수동 검증(`bun run dev`로 생성 1회)을 하거나 테스트를 추가한다.
 - 순수 로직은 generator.ts/fallback.ts에 두고 테스트를 함께 작성한다. index.ts에 로직을 늘리지 않는다.
 
+### Evaluation
+
+- 코드를 생성·수정하는 작업을 마치면 사용자에게 완료 보고를 하기 전에 `evaluator` 서브 에이전트(.claude/agents/evaluator.md)를 호출한다. 변경한 파일 경로 목록과 작업 의도를 프롬프트에 담아 전달한다 (evaluator는 Bash가 없어 diff를 볼 수 없다).
+- evaluator는 읽기 전용이며 코드가 틀렸다고 가정하고 평가한다. 판정이 "수정 필요" 또는 "차단"이면 지적을 검증해 타당한 것을 수정하고, 반영하지 않은 지적은 사유와 함께 사용자에게 보고한다. 문서·설정만 바꾼 작업은 호출을 생략할 수 있다.
+
 ## Project Context
 
 - 목적: 프롬프트로 React 컴포넌트를 생성하고 실시간 미리보기와 코드를 제공하는 도구.
