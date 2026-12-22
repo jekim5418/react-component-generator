@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
@@ -40,8 +40,10 @@ function App() {
     anthropic: false,
     google: false,
   });
-  const { components, isLoading, error, generate, removeComponent, clearAll } =
+  const { components, pending, isLoading, error, generate, removeComponent, clearAll } =
     useComponentGenerator();
+  // 스트리밍 중인 카드는 목록 맨 앞에 두고, 완료 후에도 같은 key로 이어져 탭만 전환된다.
+  const visibleComponents = pending ? [pending, ...components] : components;
 
   useEffect(() => {
     fetch('/api/config')
@@ -52,7 +54,8 @@ function App() {
 
   const hasEnvKey = envKeys[provider];
 
-  const handleGenerate = async (prompt: string) => {
+  // 안정적인 참조를 유지해, 스트리밍으로 pending이 갱신될 때 다른 카드가 리렌더되지 않게 한다(ComponentCard는 memo).
+  const handleGenerate = useCallback(async (prompt: string) => {
     if (!apiKey.trim() && !hasEnvKey) {
       alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
       return;
@@ -62,7 +65,7 @@ function App() {
     if (succeeded) {
       setPromptHistory((prev) => addPrompt(prev, prompt));
     }
-  };
+  }, [apiKey, hasEnvKey, provider, generate, setPromptHistory]);
 
   const handleProviderChange = (newProvider: Provider) => {
     setProvider(newProvider);
@@ -166,16 +169,16 @@ function App() {
         )}
 
         <section className="results-section" aria-label="생성된 컴포넌트">
-          {components.length > 0 && (
+          {visibleComponents.length > 0 && (
             <div className="results-header">
-              <h2>생성된 컴포넌트 {components.length}개</h2>
-              <button className="btn-clear" onClick={clearAll}>
+              <h2>생성된 컴포넌트 {visibleComponents.length}개</h2>
+              <button className="btn-clear" onClick={clearAll} disabled={isLoading}>
                 전체 삭제
               </button>
             </div>
           )}
 
-          {components.length === 0 && !isLoading && (
+          {visibleComponents.length === 0 && !isLoading && (
             <div className="window empty-state">
               <div className="titlebar">
                 <h2>새 문서</h2>
@@ -190,13 +193,13 @@ function App() {
             </div>
           )}
 
-          {isLoading && (
+          {isLoading && !pending && (
             <div className="window loading-card" role="status">
               <div className="titlebar">
                 <h2>생성 중</h2>
               </div>
               <div className="window-body">
-                <p>컴포넌트를 생성하고 있습니다...</p>
+                <p>AI 응답을 기다리고 있습니다...</p>
                 <div className="progress" aria-hidden="true">
                   <div className="progress-bar" />
                 </div>
@@ -205,13 +208,14 @@ function App() {
           )}
 
           <div className="results-grid">
-            {components.map((component) => (
+            {visibleComponents.map((component) => (
               <ComponentCard
                 key={component.id}
                 component={component}
                 onRemove={removeComponent}
                 onRegenerate={handleGenerate}
                 isLoading={isLoading}
+                isStreaming={component.id === pending?.id}
               />
             ))}
           </div>

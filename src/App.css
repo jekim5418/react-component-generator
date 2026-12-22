@@ -691,3 +691,36 @@
     transition: none !important;
   }
 }
+
+/* 스트리밍 중인 카드 */
+.progress--inline {
+  height: 14px;
+  margin: 0 16px 12px;
+}
+
+.component-card--streaming .code-block {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.code-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--signal);
+  animation: cursor-blink 1s steps(2) infinite;
+}
+
+@keyframes cursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-cursor {
+    animation: none;
+  }
+}
