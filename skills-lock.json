@@ -1,0 +1,49 @@
+{
+  "skills": {
+    "advisor-strategy": {
+      "computedHash": "03a61987abc3b4128a3c6594f70749454201c35a15e18a454d36b7dca95df56c",
+      "skillPath": "advisor-strategy/SKILL.md",
+      "source": "devbrother2024/skills",
+      "sourceType": "github"
+    },
+    "agents-md": {
+      "computedHash": "94490f0743728b61a503c2a22efcf1ee7a749728fd3cb36e60c9fb1344b94e59",
+      "skillPath": "agents-md/SKILL.md",
+      "source": "devbrother2024/skills",
+      "sourceType": "github"
+    },
+    "artifact-design": {
+      "computedHash": "53a0b9d5338910e031740759e4dd536aa23185749210a7d33731cf03138dff9d",
+      "skillPath": "artifact-design/SKILL.md",
+      "source": "devbrother2024/skills",
+      "sourceType": "github"
+    },
+    "autofix": {
+      "computedHash": "28596e49eeab287af9a8b828ae5cc6746a6d3f66c1dbeb5b6a14795effc6e20f",
+      "skillPath": "autofix/SKILL.md",
+      "source": "devbrother2024/skills",
+      "sourceType": "github"
+    },
+    "deep-interview": {
+      "computedHash": "d9159b93b6dca0f6d848313f82ded8d7825abf0d07b42e2e97086fdce4904390",
+      "skillPath": "deep-interview/SKILL.md",
+      "source": "devbrother2024/skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "skill-creator": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "2d7f889e6ae93c6c27d699856942c336b5b8644537496987d5571043d059b1dc",
+      "skillPath": "skills/skill-creator/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
