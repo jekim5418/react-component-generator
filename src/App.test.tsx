@@ -10,7 +10,18 @@ function stubApi() {
       if (url === '/api/config') {
         return { ok: true, json: async () => ({ envKeys: { anthropic: false, google: false } }) };
       }
-      return { ok: true, json: async () => ({ code: 'render(<b>미리보기</b>)' }) };
+      const encoder = new TextEncoder();
+      return {
+        ok: true,
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(
+              encoder.encode('{"type":"done","code":"render(<b>미리보기</b>)"}\n'),
+            );
+            controller.close();
+          },
+        }),
+      };
     }),
   );
 }

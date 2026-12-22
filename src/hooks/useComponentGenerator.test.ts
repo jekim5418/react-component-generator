@@ -11,10 +11,23 @@ const stored = {
   createdAt: '2026-12-22T04:30:00.000Z',
 };
 
+function streamBody(events: unknown[]) {
+  const encoder = new TextEncoder();
+  return new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const event of events) controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      controller.close();
+    },
+  });
+}
+
 function mockGenerateOk(code = 'render(<b />)') {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => ({ ok: true, json: async () => ({ code }) })),
+    vi.fn(async () => ({
+      ok: true,
+      body: streamBody([{ type: 'code', code: 'const B' }, { type: 'done', code }]),
+    })),
   );
 }
 
@@ -98,6 +111,103 @@ describe('useComponentGenerator 저장', () => {
   it('손상된 저장값이면 빈 목록으로 시작한다', () => {
     localStorage.setItem(STORAGE_KEY, '{broken');
     const { result } = renderHook(() => useComponentGenerator());
+    expect(result.current.components).toEqual([]);
+  });
+
+  it('스트리밍 중에는 pending에 누적 코드가 담기고 완료되면 비워진다', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const encoder = new TextEncoder();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        body: new ReadableStream<Uint8Array>({
+          async start(controller) {
+            controller.enqueue(encoder.encode('{"type":"code","code":"const B"}\n'));
+            await gate;
+            controller.enqueue(encoder.encode('{"type":"done","code":"const B = 1;"}\n'));
+            controller.close();
+          },
+        }),
+      })),
+    );
+    const { result } = renderHook(() => useComponentGenerator());
+
+    let promise!: Promise<boolean>;
+    act(() => {
+      promise = result.current.generate('버튼', undefined, 'google');
+    });
+
+    await waitFor(() => expect(result.current.pending?.code).toBe('const B'));
+    expect(result.current.pending?.prompt).toBe('버튼');
+    expect(result.current.components).toEqual([]);
+
+    await act(async () => {
+      release();
+      await promise;
+    });
+
+    expect(result.current.pending).toBeNull();
+    expect(result.current.components[0].code).toBe('const B = 1;');
+  });
+
+  it('완료된 컴포넌트는 스트리밍 중이던 pending과 같은 id를 가진다', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const encoder = new TextEncoder();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        body: new ReadableStream<Uint8Array>({
+          async start(controller) {
+            controller.enqueue(encoder.encode('{"type":"code","code":"const B"}\n'));
+            await gate;
+            controller.enqueue(encoder.encode('{"type":"done","code":"const B = 1;"}\n'));
+            controller.close();
+          },
+        }),
+      })),
+    );
+    const { result } = renderHook(() => useComponentGenerator());
+
+    let promise!: Promise<boolean>;
+    act(() => {
+      promise = result.current.generate('버튼', undefined, 'google');
+    });
+    await waitFor(() => expect(result.current.pending).not.toBeNull());
+    const pendingId = result.current.pending?.id;
+
+    await act(async () => {
+      release();
+      await promise;
+    });
+
+    expect(result.current.components[0].id).toBe(pendingId);
+  });
+
+  it('스트림 도중 error 이벤트가 오면 false를 반환하고 pending을 비운다', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        body: streamBody([
+          { type: 'code', code: 'const B' },
+          { type: 'error', error: '생성된 코드가 너무 길어 잘렸습니다.' },
+        ]),
+      })),
+    );
+    const { result } = renderHook(() => useComponentGenerator());
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.generate('버튼', undefined, 'google');
+    });
+
+    expect(ok).toBe(false);
+    expect(result.current.error).toBe('생성된 코드가 너무 길어 잘렸습니다.');
+    expect(result.current.pending).toBeNull();
     expect(result.current.components).toEqual([]);
   });
 });
