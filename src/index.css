@@ -1,0 +1,46 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --desktop: #2e7b78;
+  --ink: #14141a;
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Galmuri14', 'Galmuri11', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--desktop);
+  /* 2px 체커 디더링: 90년대 데스크톱 바탕화면 질감 */
+  background-image: conic-gradient(
+    rgba(0, 0, 0, 0.16) 25%,
+    transparent 0 50%,
+    rgba(0, 0, 0, 0.16) 0 75%,
+    transparent 0
+  );
+  background-size: 4px 4px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #2a3bd1;
+  color: #ffffff;
+}
