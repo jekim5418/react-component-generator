@@ -3,7 +3,7 @@ import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
 import { usePersistentState } from './hooks/usePersistentState';
-import { addPrompt } from './utils/promptHistory';
+import { addPrompt, parseHistory } from './utils/promptHistory';
 import type { Provider } from './types';
 import './App.css';
 
@@ -23,9 +23,6 @@ const parseProvider = (raw: unknown): Provider | null =>
 
 const parseString = (raw: unknown): string | null => (typeof raw === 'string' ? raw : null);
 
-const parseStringList = (raw: unknown): string[] | null =>
-  Array.isArray(raw) ? raw.filter((item): item is string => typeof item === 'string') : null;
-
 function App() {
   const [apiKey, setApiKey] = usePersistentState(STORAGE_KEYS.apiKey, '', parseString);
   const [showKey, setShowKey] = useState(false);
@@ -37,7 +34,7 @@ function App() {
   const [promptHistory, setPromptHistory] = usePersistentState<string[]>(
     STORAGE_KEYS.promptHistory,
     [],
-    parseStringList,
+    parseHistory,
   );
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
@@ -55,13 +52,16 @@ function App() {
 
   const hasEnvKey = envKeys[provider];
 
-  const handleGenerate = (prompt: string) => {
+  const handleGenerate = async (prompt: string) => {
     if (!apiKey.trim() && !hasEnvKey) {
       alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
       return;
     }
-    setPromptHistory((prev) => addPrompt(prev, prompt));
-    generate(prompt, apiKey || undefined, provider);
+    // 성공한 프롬프트만 기록한다. 잘못된 키나 서버 오류로 실패한 요청은 히스토리에 남기지 않는다.
+    const succeeded = await generate(prompt, apiKey || undefined, provider);
+    if (succeeded) {
+      setPromptHistory((prev) => addPrompt(prev, prompt));
+    }
   };
 
   const handleProviderChange = (newProvider: Provider) => {

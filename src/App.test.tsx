@@ -74,6 +74,34 @@ describe('App 새로고침 유지', () => {
     expect(await screen.findByText('최근 프롬프트')).toBeInTheDocument();
   });
 
+  it('생성에 실패한 프롬프트는 히스토리에 기록하지 않는다', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url === '/api/config') {
+          return { ok: true, json: async () => ({ envKeys: { anthropic: false, google: false } }) };
+        }
+        return { ok: false, json: async () => ({ error: 'API 키가 올바르지 않습니다' }) };
+      }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.type(screen.getByLabelText('API Key'), 'wrong-key');
+    await user.type(screen.getByRole('textbox', { name: '무엇을 만들까요?' }), '로그인 폼');
+    await user.click(screen.getByRole('button', { name: '컴포넌트 생성' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('API 키가 올바르지 않습니다');
+    expect(screen.queryByText('최근 프롬프트')).not.toBeInTheDocument();
+    expect(localStorage.getItem('rcg:promptHistory')).toBe('[]');
+  });
+
+  it('저장된 히스토리에 중복이 있어도 한 번만 보여준다', () => {
+    localStorage.setItem('rcg:promptHistory', JSON.stringify(['a', 'a', ' a ']));
+    render(<App />);
+    expect(screen.getAllByRole('button', { name: 'a' })).toHaveLength(1);
+  });
+
   it('생성한 컴포넌트가 새로고침(재마운트) 후에도 남아 있다', async () => {
     const user = userEvent.setup();
     const first = render(<App />);

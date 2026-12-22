@@ -66,6 +66,35 @@ describe('useComponentGenerator 저장', () => {
     });
   });
 
+  it('generate는 성공하면 true를 반환한다', async () => {
+    mockGenerateOk();
+    const { result } = renderHook(() => useComponentGenerator());
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.generate('버튼', undefined, 'google');
+    });
+
+    expect(ok).toBe(true);
+  });
+
+  it('generate는 서버 에러면 false를 반환하고 에러를 설정한다', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({ ok: false, json: async () => ({ error: '키가 올바르지 않습니다' }) })),
+    );
+    const { result } = renderHook(() => useComponentGenerator());
+
+    let ok: boolean | undefined;
+    await act(async () => {
+      ok = await result.current.generate('버튼', undefined, 'google');
+    });
+
+    expect(ok).toBe(false);
+    expect(result.current.error).toBe('키가 올바르지 않습니다');
+    expect(result.current.components).toEqual([]);
+  });
+
   it('손상된 저장값이면 빈 목록으로 시작한다', () => {
     localStorage.setItem(STORAGE_KEY, '{broken');
     const { result } = renderHook(() => useComponentGenerator());

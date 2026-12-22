@@ -1,5 +1,28 @@
 import { describe, it, expect } from 'vitest';
-import { MAX_HISTORY, addPrompt } from './promptHistory';
+import { MAX_HISTORY, addPrompt, parseHistory } from './promptHistory';
+
+describe('parseHistory', () => {
+  it('배열이 아니면 null을 반환한다', () => {
+    expect(parseHistory('a')).toBeNull();
+    expect(parseHistory({})).toBeNull();
+    expect(parseHistory(null)).toBeNull();
+  });
+
+  it('문자열이 아닌 항목과 빈 항목은 제외한다', () => {
+    expect(parseHistory(['a', 1, null, '  ', 'b'])).toEqual(['a', 'b']);
+  });
+
+  it('앞뒤 공백을 정리하고 중복은 처음 등장한 것만 남긴다', () => {
+    expect(parseHistory([' a ', 'b', 'a', 'b'])).toEqual(['a', 'b']);
+  });
+
+  it('최대 20개까지만 복원한다', () => {
+    const raw = Array.from({ length: 30 }, (_, i) => `p${i}`);
+    const result = parseHistory(raw);
+    expect(result).toHaveLength(MAX_HISTORY);
+    expect(result?.[0]).toBe('p0');
+  });
+});
 
 describe('addPrompt', () => {
   it('새 프롬프트를 맨 앞에 추가한다', () => {
