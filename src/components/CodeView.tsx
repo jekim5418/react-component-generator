@@ -10,10 +10,13 @@ export function CodeView({ code, isStreaming = false }: CodeViewProps) {
   const [copied, setCopied] = useState(false);
   const blockRef = useRef<HTMLPreElement>(null);
 
+  // 한 프레임에 코드가 여러 번 갱신돼도 레이아웃 읽기는 프레임당 한 번만 한다.
   useEffect(() => {
-    if (isStreaming && blockRef.current) {
-      blockRef.current.scrollTop = blockRef.current.scrollHeight;
-    }
+    if (!isStreaming) return;
+    const frame = requestAnimationFrame(() => {
+      if (blockRef.current) blockRef.current.scrollTop = blockRef.current.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
   }, [code, isStreaming]);
 
   const handleCopy = async () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import type { GeneratedComponent } from '../types';
 import { LivePreview } from './LivePreview';
 import { CodeView } from './CodeView';
@@ -14,7 +14,8 @@ interface ComponentCardProps {
 
 type Tab = 'preview' | 'code';
 
-export function ComponentCard({
+// memo: 스트리밍으로 다른 카드의 코드가 갱신될 때 이 카드가 리렌더되지 않게 한다.
+export const ComponentCard = memo(function ComponentCard({
   component,
   onRemove,
   onRegenerate,
@@ -103,4 +104,4 @@ export function ComponentCard({
       </div>
     </article>
   );
-}
+});

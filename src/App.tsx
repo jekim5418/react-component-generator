@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
@@ -54,7 +54,8 @@ function App() {
 
   const hasEnvKey = envKeys[provider];
 
-  const handleGenerate = async (prompt: string) => {
+  // 안정적인 참조를 유지해, 스트리밍으로 pending이 갱신될 때 다른 카드가 리렌더되지 않게 한다(ComponentCard는 memo).
+  const handleGenerate = useCallback(async (prompt: string) => {
     if (!apiKey.trim() && !hasEnvKey) {
       alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
       return;
@@ -64,7 +65,7 @@ function App() {
     if (succeeded) {
       setPromptHistory((prev) => addPrompt(prev, prompt));
     }
-  };
+  }, [apiKey, hasEnvKey, provider, generate, setPromptHistory]);
 
   const handleProviderChange = (newProvider: Provider) => {
     setProvider(newProvider);
