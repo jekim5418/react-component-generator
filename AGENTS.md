@@ -23,6 +23,7 @@ bun run build          # tsc -b && vite build
 - API 키 값을 클라이언트 응답, 로그, 에러 메시지에 절대 노출하지 않는다. `/api/config`는 키 존재 여부(boolean)만 반환한다 (server/index.ts:147-157). 이 경계를 넘는 필드를 추가하지 않는다.
 - Google 호출은 키를 URL 쿼리에 넣는다 (server/index.ts:99). 이 URL이나 fetch 에러 객체 전체를 로그/응답에 그대로 싣지 않는다. 현재 에러는 상태 코드만 담은 메시지로 변환된다 (server/index.ts:112, 85).
 - `.env`는 커밋하지 않는다 (.gitignore, .worktreeinclude로 워크트리에만 복사됨).
+- 민감 파일(`.env`, `.env.*`, `*credential*`, `*secret*`, `*.pem`, `*.key`, SSH 키, `.npmrc`, `.netrc`, `.aws/`, `.ssh/`, `secrets/`)은 읽기·수정·접근을 모두 금지한다. `.claude/settings.json`의 `permissions.deny`가 Read/Edit/Bash/PowerShell을 차단한다. cat, type, Get-Content, grep, 스크립트, 서브에이전트 등 어떤 우회 수단으로도 내용을 읽지 않는다. 값이 필요하면 사용자에게 직접 요청하고, 키 존재 여부는 `/api/config` 응답으로만 확인한다. 이 deny 규칙을 제거하거나 완화하지 않는다.
 
 ### Hard Constraints
 
