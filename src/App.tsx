@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { PromptInput } from './components/PromptInput';
 import { ComponentCard } from './components/ComponentCard';
 import { useComponentGenerator } from './hooks/useComponentGenerator';
+import { usePersistentState } from './hooks/usePersistentState';
+import { addPrompt, parseHistory } from './utils/promptHistory';
 import type { Provider } from './types';
 import './App.css';
 
@@ -10,10 +12,30 @@ const PROVIDER_CONFIG = {
   google: { label: 'Google', placeholder: 'AIza...' },
 } as const;
 
+const STORAGE_KEYS = {
+  apiKey: 'rcg:apiKey',
+  provider: 'rcg:provider',
+  promptHistory: 'rcg:promptHistory',
+} as const;
+
+const parseProvider = (raw: unknown): Provider | null =>
+  raw === 'anthropic' || raw === 'google' ? raw : null;
+
+const parseString = (raw: unknown): string | null => (typeof raw === 'string' ? raw : null);
+
 function App() {
-  const [apiKey, setApiKey] = useState('');
+  const [apiKey, setApiKey] = usePersistentState(STORAGE_KEYS.apiKey, '', parseString);
   const [showKey, setShowKey] = useState(false);
-  const [provider, setProvider] = useState<Provider>('google');
+  const [provider, setProvider] = usePersistentState<Provider>(
+    STORAGE_KEYS.provider,
+    'google',
+    parseProvider,
+  );
+  const [promptHistory, setPromptHistory] = usePersistentState<string[]>(
+    STORAGE_KEYS.promptHistory,
+    [],
+    parseHistory,
+  );
   const [envKeys, setEnvKeys] = useState<Record<Provider, boolean>>({
     anthropic: false,
     google: false,
@@ -30,12 +52,16 @@ function App() {
 
   const hasEnvKey = envKeys[provider];
 
-  const handleGenerate = (prompt: string) => {
+  const handleGenerate = async (prompt: string) => {
     if (!apiKey.trim() && !hasEnvKey) {
       alert(`${PROVIDER_CONFIG[provider].label} API 키를 입력하거나 .env에 설정해주세요.`);
       return;
     }
-    generate(prompt, apiKey || undefined, provider);
+    // 성공한 프롬프트만 기록한다. 잘못된 키나 서버 오류로 실패한 요청은 히스토리에 남기지 않는다.
+    const succeeded = await generate(prompt, apiKey || undefined, provider);
+    if (succeeded) {
+      setPromptHistory((prev) => addPrompt(prev, prompt));
+    }
   };
 
   const handleProviderChange = (newProvider: Provider) => {
@@ -70,7 +96,12 @@ function App() {
               <h2>프롬프트</h2>
             </div>
             <div className="window-body">
-              <PromptInput onGenerate={handleGenerate} isLoading={isLoading} />
+              <PromptInput
+                onGenerate={handleGenerate}
+                isLoading={isLoading}
+                history={promptHistory}
+                onClearHistory={() => setPromptHistory([])}
+              />
             </div>
           </section>
 

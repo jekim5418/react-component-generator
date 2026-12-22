@@ -38,12 +38,12 @@ bun run build          # tsc -b && vite build
 ### Double Defense
 
 - 코드펜스 제거와 `render()` 보장은 두 곳에서 막는다. 시스템 프롬프트가 지시하고(server/index.ts:16), 서버가 `stripCodeFences`/`ensureRenderCall`로 후처리한다 (server/index.ts:188). 둘 중 하나만 남기지 않는다. 모델 응답은 지시를 어길 수 있다.
-- API 키 누락은 클라이언트(src/App.tsx:34-37)와 서버(server/index.ts:169-174)에서 모두 검사한다. 한쪽을 제거하지 않는다.
+- API 키 누락은 클라이언트(src/App.tsx의 `handleGenerate` 안 `alert` 분기)와 서버(server/index.ts:169-174)에서 모두 검사한다. 한쪽을 제거하지 않는다.
 
 ### Test Boundary
 
-- 테스트 있음: server/generator.ts, server/fallback.ts, src/components/PromptInput.tsx.
-- 테스트 없음: server/index.ts(라우팅, provider 호출, 에러 매핑), src/hooks/useComponentGenerator.ts, LivePreview, ComponentCard. 이 영역을 수정하면 수동 검증(`bun run dev`로 생성 1회)을 하거나 테스트를 추가한다.
+- 테스트 있음: server/generator.ts, server/fallback.ts, src/components/PromptInput.tsx, src/hooks(useComponentGenerator, usePersistentState), src/utils, src/App.tsx(저장 복원).
+- 테스트 없음: server/index.ts(라우팅, provider 호출, 에러 매핑), LivePreview, ComponentCard. 이 영역을 수정하면 수동 검증(`bun run dev`로 생성 1회)을 하거나 테스트를 추가한다.
 - 순수 로직은 generator.ts/fallback.ts에 두고 테스트를 함께 작성한다. index.ts에 로직을 늘리지 않는다.
 
 ## Project Context
